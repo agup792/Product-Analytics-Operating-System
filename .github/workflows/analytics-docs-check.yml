@@ -1,0 +1,25 @@
+name: Analytics Docs Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -t .
+      - name: Validate analytics docs for every product
+        env:
+          # The Slack digest is posted by the daily run only, not on every push.
+          SLACK_WEBHOOK_URL: ${{ github.event_name == 'schedule' && secrets.SLACK_WEBHOOK_URL || '' }}
+        run: python3 scripts/run-daily-validation.py --fail-on-errors

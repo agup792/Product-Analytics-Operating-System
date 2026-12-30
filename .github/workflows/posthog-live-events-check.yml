@@ -1,0 +1,23 @@
+name: PostHog Live Events Check
+
+on:
+  schedule:
+    - cron: '0 16 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check-live-events:
+    runs-on: ubuntu-latest
+    # Safety net above the script's 20-minute soft time budget (TIME_BUDGET_SECONDS).
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare catalogs with recent PostHog data
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          # Add one line per extra api_key_env named in config/posthog-projects.json.
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+        run: python3 scripts/run-posthog-catalog-validation.py
