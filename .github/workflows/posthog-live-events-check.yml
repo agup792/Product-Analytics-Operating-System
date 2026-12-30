@@ -14,7 +14,7 @@ jobs:
     # Safety net above the script's 20-minute soft time budget (TIME_BUDGET_SECONDS).
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compare catalogs with recent PostHog data
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
